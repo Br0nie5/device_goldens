@@ -29,7 +29,12 @@ class AdaptiveWrapper extends StatelessWidget {
   /// keyboard opens and closes.
   final WidgetTester tester;
 
-  /// The brightness, the layout and the labels of the keyboard.
+  /// The brightness of the device, and the layout and the labels of its
+  /// keyboard.
+  ///
+  /// The [KeyboardSettings.brightness] sets the colors of the keyboard and of
+  /// the home indicator, which is drawn even when the keyboard is closed. Give
+  /// it the brightness of [child], otherwise the home indicator can't be seen.
   final KeyboardSettings keyboardSettings;
 
   @override
@@ -42,6 +47,7 @@ class AdaptiveWrapper extends StatelessWidget {
       windowConfig: windowConfig,
       child: SystemLayer(
         windowConfig: windowConfig,
+        brightness: keyboardSettings.brightness,
         child: KeyboardLayer(
           windowConfig: windowConfig,
           settings: keyboardSettings,

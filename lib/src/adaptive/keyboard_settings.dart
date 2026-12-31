@@ -90,7 +90,11 @@ class KeyboardSettings extends Equatable {
     this.labels = const KeyboardLabels(),
   });
 
-  /// Whether the keyboard is light or dark.
+  /// Whether the device is in light or dark mode.
+  ///
+  /// It sets the colors of the keyboard, and the color of the home indicator,
+  /// drawn even when the keyboard is closed: black in light mode, white in dark
+  /// mode.
   final Brightness brightness;
 
   /// The order of the letters.

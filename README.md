@@ -169,6 +169,11 @@ AdaptiveWrapper(
 )
 ```
 
+The `brightness` also sets the color of the home indicator, drawn even when the
+keyboard is closed: black in light mode, white in dark mode. Give it the
+brightness of your theme in every dark test, otherwise the indicator can't be
+seen on the dark screen.
+
 `KeyboardLayout.fromLocale` returns the layout of a locale: AZERTY in French,
 except in Canada and in Switzerland, and QWERTY otherwise.
 

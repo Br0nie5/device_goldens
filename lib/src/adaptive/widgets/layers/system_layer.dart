@@ -5,10 +5,20 @@ import 'package:material_ui/material_ui.dart';
 /// indicator.
 class SystemLayer extends StatelessWidget {
   /// Creates the system layer of a device.
-  const new({super.key, required this.windowConfig, required this.child});
+  const new({
+    super.key,
+    required this.windowConfig,
+    required this.brightness,
+    required this.child,
+  });
 
   /// The device whose system is drawn.
   final WindowConfigData windowConfig;
+
+  /// Whether the device is in light or dark mode.
+  ///
+  /// The home indicator is black in light mode and white in dark mode.
+  final Brightness brightness;
 
   /// The widget drawn under the layer.
   final Widget child;
@@ -37,7 +47,10 @@ class SystemLayer extends StatelessWidget {
                   borderRadius: BorderRadius.circular(
                     homeIndicator.size.height,
                   ),
-                  color: Colors.black,
+                  color: switch (brightness) {
+                    Brightness.light => Colors.black,
+                    Brightness.dark => Colors.white,
+                  },
                 ),
               ),
             ),
