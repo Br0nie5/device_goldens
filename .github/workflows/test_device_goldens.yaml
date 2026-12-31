@@ -96,14 +96,14 @@ jobs:
 
       - name: Upload golden failures
         if: failure()
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: golden-failures-${{ matrix.flutter }}
           path: "**/failures/"
           if-no-files-found: ignore
 
       - name: Vulnerabilities scan
-        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.1
         with:
           scan-args: |-
             --lockfile=pubspec.lock
