@@ -1,0 +1,41 @@
+name: Publish device_goldens package to pub.dev
+
+# Does nothing useful until `publish_to: "none"` is removed from pubspec.yaml:
+# pub refuses to publish the package before that.
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+*" # tag pattern on pub.dev: '{{version}}'
+  workflow_dispatch: # allows manual trigger only
+
+jobs:
+  test:
+    uses: ./.github/workflows/test_device_goldens.yaml
+
+  publish:
+    name: "Publish to pub.dev"
+    needs: test
+
+    permissions:
+      id-token: write
+
+    runs-on: ubuntu-26.04-arm
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Only there to give pub the token of pub.dev: the Dart SDK used below is
+      # the one of Flutter.
+      - uses: dart-lang/setup-dart@v1.9.0
+
+      - name: Install Flutter SDK
+        run: |
+          git clone --depth 1 --branch "$(jq -r '.flutter' .fvmrc)" \
+            https://github.com/flutter/flutter.git "$HOME/flutter"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Publish to pub.dev
+        run: flutter pub publish -f

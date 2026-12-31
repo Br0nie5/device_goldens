@@ -1,0 +1,117 @@
+name: Test device_goldens package
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "30 12 * * 0"
+  workflow_call:
+
+jobs:
+  resolve-flutter-matrix:
+    name: "Resolve Flutter versions matrix from stable, beta and .fvmrc"
+    runs-on: ubuntu-26.04-arm
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: .fvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Build matrix
+        id: matrix
+        run: |
+          PINNED=$(jq -r '.flutter' .fvmrc)
+          MATRIX=$(curl -fsS https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json \
+            | jq -c --arg pinned "$PINNED" '
+                . as $root
+                | def latest($channel):
+                    first($root.releases[] | select(.hash == $root.current_release[$channel])).version;
+                  [$pinned, latest("stable"), latest("beta")]
+                | unique
+                | {include: map({flutter: ., pinned: (. == $pinned)})}')
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: "Test device_goldens (Flutter ${{ matrix.flutter }})"
+    needs: resolve-flutter-matrix
+    runs-on: ubuntu-26.04-arm
+    # The golden files are rendered with the pinned version: another one may draw
+    # them slightly differently, so its failures are only informative.
+    continue-on-error: ${{ !matrix.pinned }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.resolve-flutter-matrix.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lcov libglu1-mesa
+
+      - name: Restore Flutter SDK
+        id: flutter_sdk
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/flutter
+          key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ matrix.flutter }}
+
+      # Cloned from git since Flutter releases no Linux arm64 archive.
+      - name: Install Flutter SDK
+        if: steps.flutter_sdk.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "${{ matrix.flutter }}" \
+            https://github.com/flutter/flutter.git "$HOME/flutter"
+
+      - name: Add Flutter to PATH
+        run: echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Format
+        run: dart format --set-exit-if-changed .
+
+      - name: Unused code
+        run: |
+          dart run dart_code_linter:metrics check-unused-code lib
+          dart run dart_code_linter:metrics check-unused-files lib
+
+      - name: Test
+        run: scripts/test.sh --coverage --ci
+
+      - name: Test the example
+        working-directory: example
+        run: flutter test
+
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: golden-failures-${{ matrix.flutter }}
+          path: "**/failures/"
+          if-no-files-found: ignore
+
+      - name: Vulnerabilities scan
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.0
+        with:
+          scan-args: |-
+            --lockfile=pubspec.lock
+
+      - name: Activate pana pub package to compute package score
+        if: matrix.pinned
+        run: dart pub global activate pana
+
+      - name: Check package score
+        if: matrix.pinned
+        run: dart pub global run pana --exit-code-threshold=10

@@ -1,0 +1,11 @@
+pre-commit:
+  parallel: true
+  commands:
+    dart-format:
+      run: dart format --set-exit-if-changed .
+    dart-analyze:
+      run: flutter analyze
+    tests:
+      run: ./scripts/test.sh --coverage
+    vulnerabilities-scan:
+      run: ./scripts/vulnerabilities_scan.sh

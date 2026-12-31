@@ -1,0 +1,30 @@
+# Dependabot configuration.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # Dart dependencies: the package itself and the example project
+  - package-ecosystem: "pub"
+    directories:
+      - "/" # Package pubspec.yaml
+      - "/example" # Example project pubspec.yaml
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      pub-dependencies:
+        patterns:
+          - "*"
+
+  # GitHub Actions used in CI workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

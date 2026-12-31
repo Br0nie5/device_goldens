@@ -1,0 +1,28 @@
+name: device_goldens_example
+description: Example project testing a screen with the device_goldens package
+version: 0.1.0
+
+publish_to: none
+
+environment:
+  sdk: ">=3.13.5 <4.0.0"
+  flutter: ">=3.47.6 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  device_goldens:
+    path: ../
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: fonts/Poppins-Regular.ttf

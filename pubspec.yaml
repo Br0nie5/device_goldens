@@ -1,0 +1,35 @@
+name: device_goldens
+description: "Golden tests that look like real devices: screen sizes, notches, home indicators, keyboards, fonts and images."
+
+# Prevent accidental publishing to pub.dev.
+publish_to: "none"
+
+version: 0.1.0
+homepage: https://github.com/Br0nie5/device_goldens
+repository: https://github.com/Br0nie5/device_goldens
+
+environment:
+  sdk: ">=3.13.5 <4.0.0"
+  flutter: ">=3.47.6 <4.0.0"
+
+dependencies:
+  collection: ^1.19.1
+  equatable: ^3.0.0
+  fast_immutable_collections: ^12.1.0
+  file: ^7.0.1
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: ^3.0.10
+  material_ui: ^1.14.0
+  meta: ^1.19.0
+  path: ^1.9.1
+  platform: ^3.2.0
+  recase: ^4.1.0
+
+dev_dependencies:
+  dart_code_linter: ^4.4.5
+
+flutter:
+  uses-material-design: true
