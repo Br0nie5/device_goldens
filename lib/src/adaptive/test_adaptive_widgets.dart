@@ -12,6 +12,7 @@ final Set<WindowConfigData> deviceConfigs = {
   iPhone8,
   iPhone13,
   iPadPro,
+  iPadMini,
   desktop,
   pixel5,
   pixelTablet,

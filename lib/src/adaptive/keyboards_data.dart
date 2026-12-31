@@ -49,6 +49,23 @@ final KeyboardData iPadProPortraitKeyboard = _buildIosKeyboard(
   buildRows: _buildIPadProPortraitRows,
 );
 
+/// The [KeyboardData] of the keyboard of a 6th generation iPad mini.
+final KeyboardData iPadMiniKeyboard = _buildIosKeyboard(
+  height: 340,
+  lightBackgroundColor: const Color(0xFFD8DBE0),
+  keyRadius: 6,
+  buildRows: _buildIPadMiniRows,
+);
+
+/// The [KeyboardData] of the keyboard of a 6th generation iPad mini in
+/// landscape.
+final KeyboardData iPadMiniLandscapeKeyboard = _buildIosKeyboard(
+  height: 428,
+  lightBackgroundColor: const Color(0xFFD8DBE0),
+  keyRadius: 8,
+  buildRows: _buildIPadMiniLandscapeRows,
+);
+
 /// The [KeyboardData] of the keyboard of a Google Pixel 5.
 final KeyboardData pixel5Keyboard = KeyboardData(
   height: 297,
@@ -239,27 +256,9 @@ List<KeyboardRowData> _buildIPadProRows(KeyboardSettings settings) {
   );
 
   return [
-    const KeyboardRowData(
-      height: 30,
-      padding: EdgeInsets.only(left: 11, top: 12, right: 11),
-      keys: [
-        KeyboardKeyData(
-          flex: 45,
-          role: KeyboardKeyRole.tool,
-          glyphs: [KeyboardGlyph.icon(Icons.undo, size: 26)],
-        ),
-        KeyboardKeyData(
-          flex: 45,
-          role: KeyboardKeyRole.tool,
-          glyphs: [KeyboardGlyph.icon(Icons.redo, size: 26)],
-        ),
-        KeyboardKeyData(
-          flex: 45,
-          role: KeyboardKeyRole.tool,
-          glyphs: [KeyboardGlyph.icon(Icons.content_paste, size: 24)],
-        ),
-        KeyboardKeyData(flex: 1209, role: KeyboardKeyRole.tool),
-      ],
+    _buildIPadToolbarRow(
+      padding: const EdgeInsets.only(left: 11, top: 12, right: 11),
+      emptyFlex: 1209,
     ),
     KeyboardRowData(
       height: 60,
@@ -402,6 +401,275 @@ List<KeyboardRowData> _buildIPadProRows(KeyboardSettings settings) {
 /// smaller.
 List<KeyboardRowData> _buildIPadProPortraitRows(KeyboardSettings settings) => [
   for (final row in _buildIPadProRows(settings)) _scaleRow(row, 0.78),
+];
+
+/// Returns the row of buttons above the keys of an iPad.
+///
+/// The [emptyFlex] is the flex of the space after the buttons, which are 45
+/// wide each.
+KeyboardRowData _buildIPadToolbarRow({
+  required EdgeInsets padding,
+  required int emptyFlex,
+}) => KeyboardRowData(
+  height: 30,
+  padding: padding,
+  keys: [
+    const KeyboardKeyData(
+      flex: 45,
+      role: KeyboardKeyRole.tool,
+      glyphs: [KeyboardGlyph.icon(Icons.undo, size: 26)],
+    ),
+    const KeyboardKeyData(
+      flex: 45,
+      role: KeyboardKeyRole.tool,
+      glyphs: [KeyboardGlyph.icon(Icons.redo, size: 26)],
+    ),
+    const KeyboardKeyData(
+      flex: 45,
+      role: KeyboardKeyRole.tool,
+      glyphs: [KeyboardGlyph.icon(Icons.content_paste, size: 24)],
+    ),
+    KeyboardKeyData(flex: emptyFlex, role: KeyboardKeyRole.tool),
+  ],
+);
+
+List<KeyboardRowData> _buildIPadMiniRows(KeyboardSettings settings) =>
+    _buildCompactIPadRows(
+      settings,
+      toolbarEmptyFlex: 575,
+      lettersTopPadding: 22,
+      rowGap: 9,
+      keyHeight: 55.5,
+      sidePadding: 6,
+      gap: 12,
+      homeRowIndent: 26,
+      letterSize: 23,
+      labelSize: 17,
+    );
+
+List<KeyboardRowData> _buildIPadMiniLandscapeRows(KeyboardSettings settings) =>
+    _buildCompactIPadRows(
+      settings,
+      toolbarEmptyFlex: 964,
+      lettersTopPadding: 25,
+      rowGap: 11,
+      keyHeight: 75,
+      sidePadding: 7,
+      gap: 14,
+      homeRowIndent: 40,
+      letterSize: 27,
+      labelSize: 20,
+    );
+
+/// Returns the rows of the keyboard of a small iPad, which has neither a row
+/// of digits nor the tab and caps lock keys.
+///
+/// The keys are as wide as their flex, 100 being the width of a letter. The
+/// [homeRowIndent] is the space added before the second row, halved when it has
+/// as many letters as the first one.
+List<KeyboardRowData> _buildCompactIPadRows(
+  KeyboardSettings settings, {
+  required int toolbarEmptyFlex,
+  required double lettersTopPadding,
+  required double rowGap,
+  required double keyHeight,
+  required double sidePadding,
+  required double gap,
+  required double homeRowIndent,
+  required double letterSize,
+  required double labelSize,
+}) {
+  final [topRow, homeRow, bottomRow] = settings.layout.lettersRows;
+  final (
+    secondaryCharactersRows: [
+      topSecondaryCharacters,
+      homeSecondaryCharacters,
+      bottomSecondaryCharacters,
+    ],
+    :punctuationKeys,
+    :deleteFlex,
+    :enterFlex,
+    :leftShiftFlex,
+    :rightShiftFlex,
+  ) = _getCompactIPadKeys(
+    settings.layout,
+  );
+  final rowPadding = EdgeInsets.only(
+    left: sidePadding,
+    top: rowGap,
+    right: sidePadding,
+  );
+  const shiftGlyph = KeyboardGlyph.icon(
+    Icons.forward_outlined,
+    size: 30,
+    quarterTurns: _upwards,
+  );
+  final symbolsGlyph = KeyboardGlyph.text('123', size: labelSize);
+
+  return [
+    _buildIPadToolbarRow(
+      padding: const EdgeInsets.only(left: 17, top: 11, right: 17),
+      emptyFlex: toolbarEmptyFlex,
+    ),
+    KeyboardRowData(
+      height: keyHeight,
+      padding: rowPadding.copyWith(top: lettersTopPadding),
+      gap: gap,
+      keys: [
+        ..._buildCompactIPadLetterKeys(
+          topRow,
+          secondaryCharacters: topSecondaryCharacters,
+          size: letterSize,
+        ),
+        KeyboardKeyData(
+          flex: deleteFlex,
+          role: KeyboardKeyRole.modifier,
+          glyphs: const [
+            KeyboardGlyph.icon(Icons.backspace_outlined, size: 25),
+          ],
+        ),
+      ],
+    ),
+    KeyboardRowData(
+      height: keyHeight,
+      padding: rowPadding.copyWith(
+        left:
+            sidePadding +
+            (homeRow.length == topRow.length
+                ? homeRowIndent / 2
+                : homeRowIndent),
+      ),
+      gap: gap,
+      keys: [
+        ..._buildCompactIPadLetterKeys(
+          homeRow,
+          secondaryCharacters: homeSecondaryCharacters,
+          size: letterSize,
+        ),
+        KeyboardKeyData(
+          flex: enterFlex,
+          role: KeyboardKeyRole.action,
+          glyphs: [KeyboardGlyph.text(settings.labels.enter, size: labelSize)],
+        ),
+      ],
+    ),
+    KeyboardRowData(
+      height: keyHeight,
+      padding: rowPadding,
+      gap: gap,
+      keys: [
+        KeyboardKeyData(
+          flex: leftShiftFlex,
+          role: KeyboardKeyRole.modifier,
+          glyphs: const [shiftGlyph],
+        ),
+        ..._buildCompactIPadLetterKeys(
+          bottomRow,
+          secondaryCharacters: bottomSecondaryCharacters,
+          size: letterSize,
+        ),
+        for (final characters in punctuationKeys)
+          _buildIPadCharacterKey(characters, flex: 100),
+        KeyboardKeyData(
+          flex: rightShiftFlex,
+          role: KeyboardKeyRole.modifier,
+          glyphs: const [shiftGlyph],
+        ),
+      ],
+    ),
+    KeyboardRowData(
+      height: keyHeight,
+      padding: rowPadding,
+      gap: gap,
+      keys: [
+        const KeyboardKeyData(
+          flex: 100,
+          role: KeyboardKeyRole.modifier,
+          glyphs: [KeyboardGlyph.icon(Icons.emoji_emotions_outlined, size: 26)],
+        ),
+        KeyboardKeyData(
+          flex: 100,
+          role: KeyboardKeyRole.symbols,
+          glyphs: [symbolsGlyph],
+        ),
+        const KeyboardKeyData(
+          flex: 100,
+          role: KeyboardKeyRole.modifier,
+          glyphs: [KeyboardGlyph.icon(Icons.mic_none, size: 28)],
+        ),
+        const KeyboardKeyData(flex: 560),
+        KeyboardKeyData(
+          flex: 160,
+          role: KeyboardKeyRole.symbols,
+          glyphs: [symbolsGlyph],
+        ),
+        const KeyboardKeyData(
+          flex: 160,
+          role: KeyboardKeyRole.modifier,
+          glyphs: [KeyboardGlyph.icon(Icons.keyboard_hide_outlined, size: 30)],
+        ),
+      ],
+    ),
+  ];
+}
+
+/// Returns what the keyboard of a small iPad adds to the letters of [layout].
+///
+/// The `secondaryCharactersRows` are the characters written above the letters,
+/// one per letter, and the `punctuationKeys` the keys after the third row of
+/// letters, each with the character typed with shift first. The flexes are the
+/// ones of the keys at the ends of the rows, 100 being the width of a letter.
+({
+  List<String> secondaryCharactersRows,
+  List<String> punctuationKeys,
+  int deleteFlex,
+  int enterFlex,
+  int leftShiftFlex,
+  int rightShiftFlex,
+})
+_getCompactIPadKeys(KeyboardLayout layout) => switch (layout) {
+  KeyboardLayout.qwerty => const (
+    secondaryCharactersRows: ['1234567890', r'''@#$&*()'"''', '%-+=/;:'],
+    punctuationKeys: ['!,', '?.'],
+    deleteFlex: 124,
+    enterFlex: 195,
+    leftShiftFlex: 100,
+    rightShiftFlex: 124,
+  ),
+  KeyboardLayout.azerty => const (
+    secondaryCharactersRows: ['1234567890', '@#&"€(!)-*', '%_+=/;:'],
+    punctuationKeys: ['?,', "'."],
+    deleteFlex: 147,
+    enterFlex: 124,
+    leftShiftFlex: 106,
+    rightShiftFlex: 142,
+  ),
+};
+
+/// Returns one key per letter of [letters], each with the character of
+/// [secondaryCharacters] at the same index above its letter.
+List<KeyboardKeyData> _buildCompactIPadLetterKeys(
+  String letters, {
+  required String secondaryCharacters,
+  required double size,
+}) => [
+  for (final (letterIndex, letter) in letters.characters.indexed)
+    KeyboardKeyData(
+      flex: 100,
+      glyphs: [
+        KeyboardGlyph.text(
+          letter,
+          size: size,
+          alignment: const Alignment(0, 0.6),
+        ),
+        KeyboardGlyph.text(
+          secondaryCharacters[letterIndex],
+          size: size * 0.6,
+          alignment: const Alignment(0, -0.75),
+          opacity: 0.4,
+        ),
+      ],
+    ),
 ];
 
 /// Returns [row] with its height, its spaces and its glyphs multiplied by

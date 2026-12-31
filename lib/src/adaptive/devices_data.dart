@@ -74,6 +74,20 @@ final iPadPro = WindowConfigData(
   targetPlatform: TargetPlatform.iOS,
 );
 
+/// The [WindowConfigData] of a 6th generation iPad mini, the 8.3" one.
+final iPadMini = WindowConfigData(
+  'iPad_mini',
+  size: const Size(744, 1133),
+  pixelDensity: 2,
+  safeAreaPadding: const EdgeInsets.only(top: 24, bottom: 20),
+  keyboard: iPadMiniKeyboard,
+  rotatedKeyboard: iPadMiniLandscapeKeyboard,
+  borderRadius: BorderRadius.circular(21.5),
+  homeIndicator: const HomeIndicatorData(8, Size(229, 5)),
+  rotatedHomeIndicator: const HomeIndicatorData(8, Size(261, 5)),
+  targetPlatform: TargetPlatform.iOS,
+);
+
 /// The [WindowConfigData] of a basic 1080p web or desktop window.
 const desktop = WindowConfigData(
   'desktop',

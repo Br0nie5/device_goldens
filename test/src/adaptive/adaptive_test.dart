@@ -91,7 +91,14 @@ void main() {
           suffix: 'with_dark_azerty_keyboard',
         );
       },
-      deviceConfigsOverride: {iPhone8, iPhone13, iPadPro, pixel5, pixelTablet},
+      deviceConfigsOverride: {
+        iPhone8,
+        iPhone13,
+        iPadPro,
+        iPadMini,
+        pixel5,
+        pixelTablet,
+      },
     );
   });
 
@@ -136,7 +143,14 @@ void main() {
           suffix: windowConfig.orientation.name,
         );
       },
-      deviceConfigsOverride: {iPhone8, iPhone13, iPadPro, pixel5, pixelTablet},
+      deviceConfigsOverride: {
+        iPhone8,
+        iPhone13,
+        iPadPro,
+        iPadMini,
+        pixel5,
+        pixelTablet,
+      },
     );
 
     testAdaptiveWidgets(

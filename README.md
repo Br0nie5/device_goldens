@@ -14,7 +14,7 @@ over the screen is drawn too: rounded corners, notch, punch hole, home
 indicator, and the keyboard while a text field has the focus.
 
 The available devices are `iPhone8`, `iPhone13`, `pixel5`, `iPadPro`,
-`pixelTablet` and `desktop`.
+`iPadMini`, `pixelTablet` and `desktop`.
 
 ---
 
@@ -122,7 +122,8 @@ testAdaptiveWidgets(
 
 ### Turning the devices
 
-A test starts with the device upright: a phone in portrait, a tablet in
+A test starts with the device upright, the way it is held the most: a phone and
+the small `iPadMini` in portrait, the larger `iPadPro` and `pixelTablet` in
 landscape. `rotateScreen` turns it, and turns it back the next time. The
 keyboard stays open if it was:
 
@@ -172,9 +173,10 @@ AdaptiveWrapper(
 except in Canada and in Switzerland, and QWERTY otherwise.
 
 The available devices have `iPhone8Keyboard`, `iPhone13Keyboard`,
-`pixel5Keyboard`, `iPadProKeyboard` and `pixelTabletKeyboard`, and once turned
-`iPhone8LandscapeKeyboard`, `iPhone13LandscapeKeyboard`,
-`pixel5LandscapeKeyboard`, `iPadProPortraitKeyboard` and
+`pixel5Keyboard`, `iPadProKeyboard`, `iPadMiniKeyboard` and
+`pixelTabletKeyboard`, and once turned `iPhone8LandscapeKeyboard`,
+`iPhone13LandscapeKeyboard`, `pixel5LandscapeKeyboard`,
+`iPadProPortraitKeyboard`, `iPadMiniLandscapeKeyboard` and
 `pixelTabletPortraitKeyboard`. Their keys share the width of the screen, so a
 device of your own may use any of them. To draw another keyboard, give your
 device a `KeyboardData`: a light and a dark `KeyboardThemeData`, and the rows of
